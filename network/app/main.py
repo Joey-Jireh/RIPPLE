@@ -1,8 +1,18 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routes import files, admin, health
 
-app = FastAPI(title="RIPPLE API", version="1.0.0")
+from app.core.cache_engine import ensure_cache_dir
+from app.routes import admin, files, health
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    ensure_cache_dir()
+    yield
+
+app = FastAPI(title="RIPPLE API", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
