@@ -1,27 +1,6 @@
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-.venv/
 venv/
-dist/
-*.log
-
-# Environment
-.env
-
-# Node
-node_modules/
-dist/
-.next/
-
-# Database
-*.sqlite
+__pycache__/
+*.pyc
+.pytest_cache/
 *.db
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Cache storage (never commit actual cached files)
-network/cache_storage/
+.env
