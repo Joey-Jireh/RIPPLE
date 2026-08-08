@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+sqlalchemy
+pydantic
+httpx
+apscheduler
+pandas
+scikit-learn
+joblib
+python-dotenv
+pytest
