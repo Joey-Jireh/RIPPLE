@@ -114,7 +114,11 @@ export default function AIAssistant() {
       });
       setResponse(data);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "AI query failed");
+      if (err instanceof ApiError && err.code === 502) {
+        setError("AI service is currently unavailable – please try again later.");
+      } else {
+        setError(err instanceof ApiError ? err.message : "AI query failed");
+      }
     } finally {
       setLoading(false);
     }
