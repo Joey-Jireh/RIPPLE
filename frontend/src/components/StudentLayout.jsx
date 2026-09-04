@@ -16,6 +16,17 @@ export default function StudentLayout() {
             <span className="brand-name">RIPPLE</span>
             <span className="brand-tag">Campus files. Zero data.</span>
           </Link>
+          <nav className="topbar-nav" style={{ display: "flex", gap: "1rem", marginLeft: "2rem" }}>
+            <Link to="/" className="topbar-link">
+              Browse
+            </Link>
+            <Link to="/ai-assistant" className="topbar-link">
+              AI Assistant
+            </Link>
+            <Link to="/submissions" className="topbar-link">
+              Submissions
+            </Link>
+          </nav>
           <div className="topbar-spacer" />
           <Link to="/admin" className="topbar-link">
             Admin

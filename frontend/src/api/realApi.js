@@ -11,13 +11,15 @@ import { request } from "./client.js";
 /* ---------------- Student-facing (no auth) ---------------- */
 
 /** GET /files?dept=&course=&q=&limit=&offset= */
-export function listFiles({ dept, course, q, limit, offset } = {}) {
-  // NB: the contract has no `year` concept, only dept + course_code,
-  // so "year" (added in the frontend, v1.1) can only narrow the UI's
-  // course dropdown - it is not sent to the real backend. Selecting a
-  // year with no specific course will show every file in `dept` here,
-  // same as it did before the year picker existed.
-  return request("/files", { params: { dept, course, q, limit, offset } });
+export async function listFiles({ dept, course, year, q, limit, offset } = {}) {
+  const data = await request("/files", { params: { dept, course, q, limit, offset } });
+  if (year && !course && data?.files) {
+    const yearCourses = new Set(
+      (CONFIG.YEARS.find((y) => y.code === year)?.courses ?? []).map((c) => c.code)
+    );
+    data.files = data.files.filter((f) => yearCourses.has(f.course_code));
+  }
+  return data;
 }
 
 /** GET /files/{id} */
@@ -56,16 +58,33 @@ export function adminFetch(body) {
   return request("/admin/fetch", { method: "POST", body, admin: true });
 }
 
-/* ---------------- Coming in Weeks 5-6 (stubs) ----------------
- *
- * Week 5 - AI study assistant:
- *   POST /files/{id}/ask            <- shape NOT yet in the contract.
- *   Agree the request/response with Teammates 1 & 3 before building,
- *   e.g. { question: str } -> { answer: str }.
- *
- * Week 6 - Recommendations + analytics:
- *   GET /files/{id}/recommendations?limit=5
- *   GET /admin/stats/heatmap
- *   GET /admin/stats/ml
- *   GET /admin/crawler/log?limit=50
- * ------------------------------------------------------------- */
+/* ---------------- Offline Submissions & AI Assistant ---------------- */
+
+export async function uploadSubmission(formData) {
+  const res = await fetch(`${CONFIG.API_BASE_URL}/submissions`, {
+    method: "POST",
+    body: formData,
+  });
+  if (!res.ok) {
+    let message = "Submission upload failed.";
+    try {
+      const data = await res.json();
+      if (data && data.detail) message = data.detail;
+    } catch {}
+    throw new ApiError(message, res.status);
+  }
+  return res.json();
+}
+
+export function getSubmissions({ student_identifier, course_code } = {}) {
+  return request("/submissions", { params: { student_identifier, course_code } });
+}
+
+export function syncSubmissions() {
+  return request("/submissions/sync", { method: "POST" });
+}
+
+export function queryAI(body) {
+  return request("/ai/query", { method: "POST", body });
+}
+

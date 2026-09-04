@@ -12,13 +12,13 @@ export const CONFIG = {
    * true  -> every API call is answered by src/api/mockApi.js (Weeks 1-3)
    * false -> every API call hits the real backend (Week 4 checkpoint)
    */
-  USE_MOCK: true,
+  USE_MOCK: false,
 
   /** Base URL from the API contract: http://<ripple-node-ip>/api/v1 */
-  API_BASE_URL: "http://192.168.4.1/api/v1",
+  API_BASE_URL: "http://localhost:8000/api/v1",
 
   /** Shared secret sent as the X-Admin-Key header on /admin/* calls. */
-  ADMIN_KEY: "change-me-shared-secret",
+  ADMIN_KEY: "change-me-before-deployment",
 
   /** Files per page in the browser. Contract pagination: ?limit=N&offset=N */
   PAGE_SIZE: 9,

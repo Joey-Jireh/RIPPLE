@@ -21,10 +21,9 @@ ripple/
 
 Each component has its own README with setup instructions. Start in this order:
 
-1. Database: `cd shared && psql -f db_schema.sql`
-2. Backend: `cd network && uvicorn app.main:app --reload`
-3. Intelligence: `cd intelligence && python -m crawler.scheduler`
-4. Frontend: `cd frontend && npm run dev`
+1. Database: `psql -f docs/db_schema.sql`
+2. Unified Backend: `uvicorn app.main:app --reload --port 8000`
+3. Frontend: `cd frontend && npm run dev` (or `npm run build` for production SPA)
 
 ## Team
 

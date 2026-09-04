@@ -1,3 +1,5 @@
+import hmac
+
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from sqlalchemy.orm import Session
 
@@ -24,9 +26,16 @@ from shared.db_models import CrawlerSource
 router = APIRouter(tags=["admin"])
 
 
-def verify_admin(x_admin_key: str = Header(..., alias="X-Admin-Key")):
-    if x_admin_key != get_settings()["admin_secret_key"]:
-        raise HTTPException(status_code=403, detail="Invalid admin key")
+def verify_admin(x_admin_key: str = Header(None, alias="X-Admin-Key")):
+    """Reject requests with missing or wrong admin key.
+
+    Uses hmac.compare_digest to prevent timing-based key enumeration.
+    Always returns 403 (not 422) so callers cannot distinguish 'missing' from 'wrong'.
+    """
+    expected = get_settings()["admin_secret_key"]
+    if not x_admin_key or not hmac.compare_digest(x_admin_key, expected):
+        raise HTTPException(status_code=403, detail="Invalid or missing admin key")
+
 
 
 @router.post("/admin/fetch", response_model=FetchResponse)

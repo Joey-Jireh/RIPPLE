@@ -30,4 +30,6 @@ def get_settings() -> dict:
         "popularity_pin_threshold": int(os.getenv("POPULARITY_PIN_THRESHOLD", "50")),
         "admin_secret_key": os.getenv("ADMIN_SECRET_KEY", "change_me"),
         "intelligence_url": os.getenv("INTELLIGENCE_URL", "http://localhost:8001"),
+        "gemini_api_key": os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY", ""),
+        "gemini_model": os.getenv("GEMINI_MODEL", "gemini-1.5-flash"),
     }

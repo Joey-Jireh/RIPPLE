@@ -40,51 +40,36 @@ async def stream_and_hash_url(url: str):
             return {"success": False, "error": str(e)}
 
 
+from app.core.cache_engine import fetch_and_cache
+
+
 async def run_crawler_cycle(db: Session):
     """
-    Scans active sources, computes SHA-256 hashes, and detects new or updated files[cite: 1].
+    Scans active sources, fetches and caches new/updated files physically on disk.
     """
     sources = db.query(CrawlerSource).filter(CrawlerSource.status == "active").all()
     queued_count = 0
     updated_count = 0
 
     for source in sources:
-        result = await stream_and_hash_url(source.url)
-        
-        if result["success"]:
-            # Update source last_crawled timestamp
+        try:
             source.last_crawled = datetime.now(timezone.utc)
-            
-            # Check if file already exists in cache index
-            existing_file = db.query(File).filter(File.original_url == source.url).first()
-            
-            if not existing_file:
-                # Brand new file discovered -> add entry to files table[cite: 1, 2]
-                new_file = File(
-                    name=result["filename"],
-                    original_url=source.url,
-                    local_path=f"/cache/{result['filename']}",
-                    dept=source.dept,
-                    course_code=f"{source.dept}101", # Default placeholder
-                    file_size=result["file_size"],
-                    content_type=result["content_type"],
-                    sha256_hash=result["sha256_hash"],
-                    access_count=0,
-                    is_pinned=False
-                )
-                db.add(new_file)
+            file_obj, status = fetch_and_cache(
+                db=db,
+                url=source.url,
+                dept=source.dept or "CS",
+                course_code=f"{source.dept or 'CS'}101",
+            )
+            if status == "cached":
                 queued_count += 1
-            elif existing_file.sha256_hash != result["sha256_hash"]:
-                # File content modified -> update hash, size, and date[cite: 1, 2]
-                existing_file.sha256_hash = result["sha256_hash"]
-                existing_file.file_size = result["file_size"]
-                existing_file.fetch_date = datetime.now(timezone.utc)
-                updated_count += 1
+            source.status = "active"
+        except Exception as e:
+            source.status = f"error: {str(e)[:50]}"
 
     db.commit()
     return {
         "sources_checked": len(sources),
         "queued": queued_count,
         "updated": updated_count,
-        "run_at": datetime.now(timezone.utc).isoformat()
+        "run_at": datetime.now(timezone.utc).isoformat(),
     }

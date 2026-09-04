@@ -1,0 +1,134 @@
+RIPPLE
+Replicated Intelligent Peer-to-Peer Local Exchange
+Strategy, Differentiation & Full Build Document
+Group 1 — Department of Computer Science, KNUST
+Second Semester, 2025/2026 Academic Year
+0. Purpose of This Document
+This document exists for one reason: to make sure that the next time anyone — a supervisor, a judge, a teammate's friend — asks "how is this different from X," the team has a clear, rehearsed, evidence-backed answer instead of silence.
+It combines three things in one place: (1) a plain restatement of what RIPPLE actually is, (2) a direct, honest answer to the differentiation challenge raised in the first supervisor meeting, and (3) a concrete roadmap — including new work — for building the version of RIPPLE that makes that answer undeniable.
+1. What RIPPLE Is, In Plain Terms
+Every day, hundreds of KNUST students independently download the same lecture slides, past questions, and course PDFs from Google Drive links and LMS portals. The same file gets fetched from the same external server hundreds of times when it only ever needed to be fetched once. The institution pays for the bandwidth. Students pay in data costs. The network slows down for everyone when this happens simultaneously — which it always does, right before exams.
+RIPPLE is a locally hosted node — a laptop or low-cost server — that solves this with four layers working together:
+Delivery Layer — fetches a resource from the internet once, caches it locally, and serves every subsequent request from local storage at full LAN speed and zero internet cost.
+Intelligence Layer — proactively crawls known resource repositories, learns access patterns, and pre-fetches content it predicts will spike in demand — before students ask for it.
+Assistant Layer — an AI study assistant (Gemini API) that lets students ask questions, get summaries, and generate practice questions from cached documents.
+Interface Layer — a zero-configuration captive-portal dashboard for students, and a real-time analytics dashboard for administrators.
+The version being built this semester (v1.0) is scoped as the foundation of a larger platform, not a standalone prototype — the roadmap in Section 5 makes that concrete.
+2. The Objection — Addressed Directly, Not Defensively
+At the first supervisor meeting, two challenges were raised and the team had no answer in the room:
+“Isn't this just like the KNUST online exam site?”
+“On Windows, you can already create a network share in File Explorer and anyone on it can get the files. What makes this special?”
+Both objections deserve a real answer, not a defensive one. Here it is.
+2.1 Where the Objection Is Actually Right
+If RIPPLE were pitched purely as “students access shared files locally instead of downloading individually,” the criticism lands. A Windows network share (or an SMB/Samba share) can do exactly that with zero code, zero project, zero semester of work. This needs to be acknowledged openly in the presentation — pretending otherwise invites exactly the pushback the team got. Naming the limitation first is what makes the rest of the answer credible.
+2.2 Where a Shared Folder Structurally Cannot Follow
+A network share only exposes files a human has already manually placed there. Everything that makes RIPPLE a system rather than a folder happens before and after that point:
+It does not fetch anything. A share requires someone to manually download each lecturer's file and drop it in — every time, for every course. RIPPLE's crawler does this automatically, on a schedule, without a human in the loop.
+It is not zero-configuration or cross-platform. Mapping a Windows network drive from an iPhone is a genuinely bad experience most students will not attempt. RIPPLE's captive portal means: connect to WiFi, browser opens automatically, done — on Android, iOS, or Windows, no IT knowledge required.
+It has no intelligence. A share does not know what is popular, does not predict demand, and does not pre-fetch anything before a spike hits. RIPPLE's ML pre-fetching layer does.
+It has no integrity guarantees. A share cannot tell you whether a file was corrupted in transit or silently replaced with a stale version. RIPPLE computes and stores a SHA-256 hash on every fetch and re-checks it on updates.
+It produces no evidence of impact. A share cannot report “we saved 40GB of bandwidth this week.” RIPPLE's admin dashboard turns the entire value proposition into a number a judge can see update in real time.
+The honest one-line answer to “what makes this different” is therefore not the caching itself — it is the automatic acquisition, the predictive intelligence, and the measurable, provable impact wrapped around that caching. That sentence should be memorised by every team member before the next meeting.
+2.3 On the Exam Site Comparison
+The KNUST online exam platform authenticates users and delivers structured assessment content over the existing internet connection — it assumes internet access and institutional login. RIPPLE assumes neither: it works with zero login, and its entire premise is removing the internet from the download path altogether. The two systems solve adjacent but distinct problems and were never in competition; this comparison is worth naming and dismissing quickly in the defense rather than dwelling on it.
+3. Concrete Moves to Make the Answer Undeniable
+An argument alone can be picked apart in a room. Evidence in a live demo generally cannot. These are the moves the team agreed are worth doing before presentation day, in priority order.
+3.1 Name the Objection First, On Purpose
+Do not wait for a judge or the supervisor to raise the shared-folder comparison. Open that part of the pitch with: “You might be wondering how this is different from just sharing a folder on the network — here's exactly why it isn't.” Preempting a criticism reads as confidence and control of the material; waiting for it to be raised reads as being caught off guard, even if the answer is the same either way.
+3.2 Live Side-by-Side Comparison Demo
+Show, don't argue. Two short live demonstrations back to back:
+Attempt 1: connect a phone to a Windows network share and retrieve a file. Show the manual steps, the friction, and ideally the point where it fails or stalls on iOS.
+Attempt 2: connect the same phone to RIPPLE's hotspot. Automatic captive portal redirect, dashboard loads, file downloads from local cache in seconds.
+The contrast does the arguing so the team doesn't have to.
+3.3 Visible, Live Bandwidth Savings Counter
+During the demo, have multiple devices request the same file in quick succession and let the admin dashboard's bandwidth-saved counter visibly climb in real time. A shared folder has no equivalent number to show — this is a “wow” moment a static file share structurally cannot produce.
+3.4 Pull the Offline Assignment Submission Feature Forward
+Originally scoped as v4.0 on the long-term roadmap, a lightweight version of offline assignment submission is worth building now, for one reason: it is a feature with no equivalent in a shared folder, an exam site, or any competing solution the team is likely to be compared against. It reframes the entire pitch from “a smarter way to share files” to “a content platform that works when the internet doesn't.” Scope for a minimal version is defined in Section 4.
+3.5 Lean Into the AI Assistant and Recommendation Engine
+These two components have nothing to do with file access at all — they are a study tool layered on top of cached content. Giving them real presence in the pitch (not just a bullet point) reframes RIPPLE as a platform with a study layer, not a file-sharing mechanism, which sidesteps the shared-folder comparison entirely rather than just defeating it.
+4. Minimal Scope: Offline Assignment Submission (Pulled Forward)
+This is deliberately scoped small enough to fit alongside the existing Week 1–8 plan without derailing it. It reuses infrastructure the team is already building rather than introducing a new stack.
+Piece
+What It Needs to Do
+Reuses
+Submission capture
+Student uploads a file via the existing student dashboard, tagged to a course code.
+Existing file upload UI patterns; dashboard already built by Teammate 2.
+Local signed timestamp
+On receipt, compute a SHA-256 hash of the file and store it with a server-generated timestamp in a new submissions table.
+Same hashlib pattern already used for cached file integrity.
+Local storage
+Store the file on local disk exactly like a cached resource, under a submissions/ path instead of the cache path.
+Existing local file storage logic.
+Sync on connectivity
+A background job (APScheduler) checks for internet connectivity on an interval; when available, pushes queued submissions to a configured destination (e.g. an email address or a designated Drive folder) and marks them as synced.
+Existing APScheduler setup used for the crawler and pre-fetcher.
+Status visibility
+Student dashboard shows a simple status per submission: Queued Locally / Synced.
+Existing dashboard component patterns.
+A new table is needed in the shared schema:
+submissions — id, student_identifier, course_code, file_name, local_path, sha256_hash, submitted_at (local timestamp), synced (bool), synced_at (nullable).
+This does not require new infrastructure, a new team member, or a new stack — it is the caching engine's storage and hashing logic, plus the scheduler already being built, pointed at a new table and a new sync target. That is what makes it realistic to add now rather than a scope risk.
+5. Presentation Strategy for Defense Day
+A suggested structure for the pitch, built around getting ahead of the objection rather than reacting to it:
+1. Open with the cost, not the tech. Lead with the redundancy problem in concrete terms — the same 200MB file fetched 500 times in a day — before mentioning RIPPLE at all. This frames the technology as a solution to a felt problem, not a feature list looking for a use case.
+2. Introduce RIPPLE and name the objection immediately. “You might think this sounds like a network share — here's exactly why it isn't,” then walk through Section 2.2's points in the room, briefly.
+3. Run the live side-by-side demo. Shared folder vs. RIPPLE, per Section 3.2.
+4. Show the dashboard with the live bandwidth counter climbing. Per Section 3.3.
+5. Demonstrate the AI assistant answering a question about a real cached document. This is the moment that most clearly has no equivalent in a file share.
+6. Close with the offline submission demo, if ready. Submit with WiFi off, show it queued locally, then reconnect and show it sync. This is the single hardest feature for anyone to wave away as “just a shared folder.”
+7. End on the roadmap. v1.0 is a working foundation, not a finished ceiling — showing the mesh-network and LMS-integration roadmap signals the team is thinking like engineers building a platform, not students finishing an assignment.
+6. Full Build Roadmap
+This section consolidates the existing eight-week plan with the additions from Sections 3 and 4, organised by workstream so each teammate can see exactly what changed.
+6.1 Revised Week-by-Week Milestones
+Week
+Milestone
+1
+Architecture finalised, DB schema agreed (including new submissions table), API contract locked, GitHub set up, dev environments configured across all three workstreams.
+2
+Network: DNS + captive portal implementation. Intelligence: access log schema + crawler scaffold. Frontend: dashboard layout and component structure.
+3
+Network: cross-device captive portal testing, caching engine core. Intelligence: crawler source monitoring, hash-based change detection. Frontend: file browser and search interface.
+4
+Network: SHA-256 verification, TTL/LRU eviction, submissions table + local capture endpoint. Intelligence: heuristic pre-fetch baseline. Frontend: admin dashboard skeleton with live bandwidth counter. Integration checkpoint.
+5
+Network: streaming optimisation, sync-on-connectivity job for submissions. Intelligence: ML model training on synthetic data, pre-fetch scheduler. Frontend: AI assistant interface + Gemini integration.
+6
+Network: backend hardening, error handling. Intelligence: recommendation engine (collaborative filtering). Frontend: recommendation display, submission status UI, analytics charts.
+7
+Full system integration across all workstreams, end-to-end testing, stress testing, offline-submission end-to-end test (WiFi off → sync on reconnect). Integration checkpoint.
+8
+Bug fixes, side-by-side demo rehearsal, defense-day script rehearsal (Section 5), final report writing.
+6.2 What Changed From the Original Plan
+Added: a minimal offline submission feature (Section 4), absorbed into Weeks 4, 5, and 7 rather than treated as a separate phase.
+Added: an explicit rehearsed defense script (Section 5) as a Week 8 deliverable, not an afterthought the night before.
+Unchanged: the core architecture, tech stack, and per-person ownership from the original proposal — this document sharpens the pitch and adds one contained feature, it does not restructure the project.
+6.3 Tools and Technologies (Unchanged)
+Component
+Technology
+Operating Environment
+Linux (Ubuntu / WSL2)
+WiFi Access Point
+hostapd
+DNS and DHCP Server
+dnsmasq
+Backend Framework
+Python, FastAPI
+Async HTTP Client
+httpx
+Database
+PostgreSQL
+File Integrity
+SHA-256 via Python hashlib
+ML and Recommendation
+Python, scikit-learn
+AI Study Assistant
+Google Gemini API (free tier)
+Task Scheduling
+APScheduler
+Frontend
+React.js, Recharts
+Version Control
+Git, GitHub
+7. Closing Note
+The supervisor's question was not an attack — it was the single most useful piece of feedback the team could get this early. Every project that survives a real defense has had to answer some version of “why does this need to exist.” RIPPLE's honest answer is not that local caching is a new idea; it is that automatic acquisition, predictive intelligence, integrity verification, and measurable impact — wrapped around that caching, plus a study layer and an offline-first submission path — do not exist together anywhere on a Ghanaian campus today. That is a defensible, specific, demonstrable claim. Say it exactly like that.

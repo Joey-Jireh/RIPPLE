@@ -57,13 +57,15 @@ export async function request(path, { method = "GET", body, params, admin = fals
   }
 
   if (!res.ok) {
-    // Contract: all errors are { error: str, code: int }
     let message = STATUS_MESSAGES[res.status] || `Unexpected error (HTTP ${res.status}).`;
     let code = res.status;
     try {
       const data = await res.json();
-      if (data && data.error) message = data.error;
-      if (data && data.code) code = data.code;
+      if (data) {
+        if (data.detail) message = typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail);
+        else if (data.error) message = data.error;
+        if (data.code) code = data.code;
+      }
     } catch {
       /* body was not JSON - keep the fallback message */
     }

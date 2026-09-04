@@ -1,0 +1,58 @@
+Alright, chill roadmap. This is basically Stages 1–6 from your own project doc, tightened into one linear path — from zero to a working network layer.
+
+The stack
+
+Layer	Tech
+OS	Linux (Ubuntu) — WSL2 works fine for dev
+Hotspot	hostapd
+DHCP + DNS	dnsmasq
+Backend	Python + FastAPI
+Async fetching	httpx
+DB	PostgreSQL + SQLAlchemy
+File integrity	SHA-256 (hashlib)
+Scheduling	APScheduler
+Config	python-dotenv
+
+Environment setup (do once, before any real code)
+
+WSL2 + Ubuntu if you're on Windows — hostapd/dnsmasq need a real Linux kernel, Git Bash won't cut it.
+Python venv inside network/, install requirements.txt.
+Postgres running locally, schema loaded from docs/db_schema.sql (you're already through this).
+.env filled in — DATABASE_URL, CACHE_STORAGE_PATH, ADMIN_SECRET_KEY, CACHE_MAX_BYTES.
+hostapd + dnsmasq installed (sudo apt install hostapd dnsmasq), and know your WiFi interface name (ip addr).
+
+The build order — don't skip ahead, each stage assumes the last works
+
+Phase 1 — Networking foundations (no code yet)
+Understand deeply: how a request actually resolves (DNS → TCP → data), what a subnet/gateway is, how DNS TTL differs from cache TTL. This isn't busywork — if this is shaky, captive portal debugging later becomes guesswork.
+
+Phase 2 — Linux + tooling fluency
+Get comfortable with ip addr, ip route, iptables, tcpdump, systemctl. You'll live in these when things silently don't route correctly.
+
+Phase 3 — Captive portal (your first real milestone)
+
+Configure dnsmasq as DHCP (hands out IPs to connecting devices) + DNS (redirects all lookups to your node).
+Configure hostapd to turn your machine into a WiFi AP.
+Get one device to connect and auto-launch the captive portal browser. This is the single most important milestone in the whole layer — everything downstream depends on it working. Test Android first, then iOS (iOS is the harder one), then Windows.
+HTTPS probes need a self-signed cert — expect a security warning on-device, that's normal.
+
+Phase 4 — FastAPI + caching engine
+
+Scaffold app/main.py, get /health responding, confirm Swagger UI loads at /docs.
+Build the caching engine per the API contract: /files, /files/{id}/download (streamed, chunked — never load a full file into memory), /admin/fetch.
+SHA-256 hash computed during download, stored in files table.
+TTL expiry + LRU eviction as a scheduled background job.
+
+Phase 5 — Wire it to Postgres
+Connect via SQLAlchemy using the schema you already loaded. Index checks matter here — access_logs will grow fast.
+
+Phase 6 — Integration
+
+Week 4 checkpoint: your API talks to Teammate 2's frontend.
+Week 7 checkpoint: crawler (Teammate 1) → your cache, pre-fetch queue → your storage, everything running end-to-end.
+Stress test with multiple simultaneous devices/downloads.
+
+Phase 7 — Hardening (Week 6 on your timeline)
+Error handling, edge cases, maybe swap the superuser DB connection for a scoped ripple_app user if you get to it.
+
+End state: a device connects to your hotspot → gets auto-redirected to the dashboard → requests a file → it's served from local cache at full LAN speed, with zero internet cost, hash-verified, logged for the ML layer to use.

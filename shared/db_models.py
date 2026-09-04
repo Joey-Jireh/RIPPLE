@@ -47,3 +47,16 @@ class BandwidthSaving(Base):
     file_id = Column(Integer, ForeignKey("files.id"), nullable=False)
     file_size = Column(BigInteger, nullable=False)
     served_at = Column(DateTime, nullable=False)
+
+class Submission(Base):
+    __tablename__ = "submissions"
+    id = Column(Integer, primary_key=True)
+    student_identifier = Column(String, nullable=False)
+    course_code = Column(String, nullable=False)
+    file_name = Column(String, nullable=False)
+    local_path = Column(String, nullable=False)
+    sha256_hash = Column(String(64), nullable=False)
+    submitted_at = Column(DateTime, nullable=False)
+    synced = Column(Boolean, default=False)
+    synced_at = Column(DateTime, nullable=True)
+

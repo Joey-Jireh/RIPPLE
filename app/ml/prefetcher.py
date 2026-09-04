@@ -19,8 +19,15 @@ def get_heuristic_prefetch_candidates(db: Session, request_threshold: int = 5) -
     return [file_id for file_id, count in frequency_map.items() if count >= request_threshold]
 
 
+def _get_current_week_of_semester(now: datetime) -> int:
+    """Calculate 1-indexed week of semester based on current ISO calendar week."""
+    # Assuming standard 16-week semester cycle
+    iso_week = now.isocalendar()[1]
+    return ((iso_week - 1) % 16) + 1
+
+
 def get_ml_prefetch_candidates(db: Session) -> list[int]:
-    """Uses trained classifier to predict demand spikes for upcoming hours[cite: 1]."""
+    """Uses trained classifier to predict demand spikes for upcoming hours."""
     if not os.path.exists(MODEL_PATH):
         return []
 
@@ -31,14 +38,19 @@ def get_ml_prefetch_candidates(db: Session) -> list[int]:
     current_features = pd.DataFrame([{
         'day_of_week': now.weekday(),
         'hour_of_day': now.hour,
-        'week_of_semester': 4 # Active week context
+        'week_of_semester': _get_current_week_of_semester(now)
     }])
 
     prediction = model.predict(current_features)[0]
     
     if prediction == 1:
-        # Flag top active files if a spike is predicted
-        top_files = db.query(File.id).limit(3).all()
+        # Flag top active files by access count if a spike is predicted
+        top_files = (
+            db.query(File.id)
+            .order_by(File.access_count.desc(), File.id.asc())
+            .limit(5)
+            .all()
+        )
         return [f.id for f in top_files]
     
     return []

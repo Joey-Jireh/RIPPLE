@@ -8,4 +8,8 @@ pandas
 scikit-learn
 joblib
 python-dotenv
+python-multipart
 pytest
+pypdf
+reportlab
+google-generativeai
