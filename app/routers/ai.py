@@ -194,8 +194,9 @@ async def query_ai_assistant(
                     generated_at=_utcnow(),
                 )
         except Exception as e:
-            print(f"Gemini API Exception: {e}")
-            pass  # Fall through to intelligent local grounded assistant if API fails or key invalid
+            # If a real Gemini API key is provided, surface the error instead of silently falling back
+            raise HTTPException(status_code=502, detail=f"Gemini API error: {e}")
+    # If the API key is present but recognized as a placeholder, we keep the previous behavior.
     elif api_key:
         print("Gemini API key is still a placeholder or unset; using local fallback assistant.")
 
